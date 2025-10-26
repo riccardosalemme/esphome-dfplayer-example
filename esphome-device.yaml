@@ -1,0 +1,137 @@
+esphome:
+  name: dfplayer-example
+  friendly_name: dfplayer-example
+
+esp8266:
+  board: d1_mini
+
+logger: 
+
+api:
+  encryption:
+    key: "HomeAssistantAPIKey"
+
+ota:
+  - platform: esphome
+    password: "OtaPassword"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  ap:
+    ssid: "dfplayer Fallback Hotspot"
+    password: "FallbackPassword"
+
+captive_portal:
+web_server:
+
+# UART configuration for DFPlayer Mini
+uart:
+  tx_pin: GPIO13
+  rx_pin: GPIO15
+  baud_rate: 9600
+
+# IR Receiver
+# remote_receiver:
+#   pin: GPIO12
+#   dump: all
+
+remote_transmitter:
+  pin: GPIO05
+  carrier_duty_percent: 50%
+
+button:
+
+  # DFPlayer Mini Controls
+
+  - platform: template
+    name: "Play Audio"
+    id: play
+    icon: "mdi:play"
+    on_press:
+      - dfplayer.play_mp3:
+          file: 1
+
+  - platform: template
+    name: "Stop Audio"
+    id: stop
+    icon: "mdi:stop"
+    on_press:
+      - dfplayer.stop
+
+  # HiFi System Remote Controls
+
+  - platform: template
+    name: "Volume UP"
+    on_press:
+      - remote_transmitter.transmit_pronto:
+          data: "0000 006D 0022 0000 00B4 00A7 001B 0011 001B 0010 001B 003B 001B 003B 001B 0011 001B 003B 001B 0010 001B 0011 001B 0010 001B 0011 001B 003B 001B 003B 001B 0010 001B 003B 001B 0011 001B 0010 001B 003B 001B 003B 001B 003B 001B 0011 001B 003B 001B 0010 001B 0011 001B 0010 001B 0011 001B 0010 001B 0011 001B 003B 001B 0010 001B 003B 001B 003B 001B 003B 001B 0180 0000 006D 0003 0000 00B4 00A7 001B 003B 001B 0180"
+  
+  - platform: template
+    name: "Volume DOWN"
+    on_press:
+      - remote_transmitter.transmit_pronto:
+          data: "0000 006D 0022 0000 00B5 00A6 001C 0010 001C 000F 001B 003A 001C 003B 001B 0010 001B 003A 001C 000F 001B 0010 001B 000F 001B 000F 001C 003B 001B 003B 001B 000F 001C 003B 001B 000F 001C 000E 001C 0010 001B 003B 001B 003B 001B 000F 001B 003B 001B 0010 001B 000F 001B 0010 001B 003B 001B 000F 001B 000F 001C 003B 001B 000F 001B 003B 001B 003B 001B 003B 001B 0180 0000 006D 0003 0000 00B5 00A6 001C 003B 001B 0180"
+
+  - platform: template
+    name: "Sound Mode"
+    on_press:
+      - remote_transmitter.transmit_pronto:
+          data: "0000 006D 0022 0000 00B3 00A7 001B 0012 001A 0011 001A 003C 001A 003C 001A 0011 001B 003C 001A 0010 001B 0011 001B 0011 001A 0012 001A 003C 001A 003B 001B 0011 001A 003C 001A 0012 001A 0011 001A 003B 001B 0012 001A 0011 001A 0012 001A 0010 001B 003C 001A 0012 001A 003C 001A 0011 001A 003B 001B 003C 001A 003C 001A 003C 001A 0012 001A 003C 001A 0011 001A 0180 0000 006D 0003 0000 00B3 00A7 001B 003B 001B 0180"
+
+  - platform: template
+    name: "Power ON/OFF"
+    on_press:
+      - remote_transmitter.transmit_pronto:
+          data: "0000 006D 0022 0000 00B4 00A6 001B 0011 001B 0010 001B 003B 001B 003C 001A 0012 001A 003C 001A 0011 001A 0012 001A 0011 001A 0012 001A 003C 001A 003C 001B 000F 001C 003B 001B 0010 001B 0011 001A 0011 001C 003A 001C 003A 001C 003B 001B 003B 001B 000F 001C 0011 001B 0010 001B 003A 001C 0010 001C 000F 001B 0010 001C 0010 001B 003B 001B 003A 001C 003B 001B 0180 0000 006D 0003 0000 00B4 00A6 001B 003C 001A 0180"
+
+  - platform: template
+    name: "AUX Source"
+    on_press:
+      - remote_transmitter.transmit_pronto:
+          data: "0000 006D 0022 0000 00B3 00A8 001A 0012 001A 0010 001A 003C 001A 003B 001B 0011 001B 003C 001A 0010 001B 0012 001A 0011 001A 0012 001A 003C 001A 003B 001B 0010 001B 003C 001A 0011 001B 0010 001B 003B 001B 0011 001B 0011 001A 003C 001A 0011 001B 0011 001A 0012 001A 0011 001A 0011 001B 003C 001A 003B 001B 0011 001A 003C 001A 003B 001B 003B 001B 003B 001B 0180 0000 006D 0003 0000 00B3 00A7 001B 003B 001B 0180"
+
+  - platform: template
+    name: "Mute audio"
+    on_press:
+      - remote_transmitter.transmit_pronto:
+          data: "0000 006D 0022 0000 00B3 00A7 001B 0011 001B 0011 001A 003C 001A 003C 001A 0012 001A 003B 001B 0011 001A 0012 001A 0011 001A 0012 001A 003B 001B 003C 001A 0011 001A 003C 001A 0011 001B 0011 001A 003B 001B 003B 001B 003C 001A 003C 001A 003B 001B 0012 001A 0011 001A 0012 001A 0011 001A 0012 001A 0010 001B 0012 001A 0011 001A 003B 001B 003B 001B 003B 001B 0180 0000 006D 0003 0000 00B3 00A7 001B 003C 001A 0180"
+
+  - platform: template
+    name: "Open/Close DVD"
+    on_press:
+      - remote_transmitter.transmit_pronto:
+          data: "0000 006D 0022 0000 00B3 00A7 001B 0011 001B 0010 001B 003C 001A 003B 001B 0012 001A 003C 001A 0010 001B 0012 001A 0010 001B 0012 001A 003C 001A 003C 001A 0011 001A 003C 001A 0011 001B 0010 001B 0012 001A 003C 001A 0010 001B 003C 001A 003C 001A 0011 001B 0011 001A 003B 001B 003C 001A 0012 001A 003C 001A 0010 001B 0011 001B 003C 001A 003C 001A 0011 001A 0180 0000 006D 0003 0000 00B3 00A7 001B 003C 001A 0180"
+  
+number:
+  - platform: template
+    name: "Volume"
+    id: "volume-slider"
+    step: 1
+    min_value: 0
+    max_value: 30
+    mode: slider
+    icon: "mdi:volume-high"
+    optimistic: true
+    restore_value: true
+    on_value:
+      then:
+        - dfplayer.set_volume: !lambda 'return x;'
+
+  - platform: template
+    name: "Track Number"
+    id: "track-number"
+    step: 1
+    min_value: 1 # first track
+    max_value: 3 # last track
+    mode: slider
+    icon: "mdi:play"
+    optimistic: true
+    restore_value: true
+    on_value:
+      then:
+        - dfplayer.play_mp3: !lambda 'return x;'
+
+dfplayer:
+
